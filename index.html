@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>通勤バス時刻表</title>
+<script id="hatch-space-target">
+  (() => {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const root = document.documentElement;
+    const target = params.get("hatch_target");
+    if (target === "tv" || target === "charm") root.dataset.hatchTarget = target;
+    const widget = params.get("hatch_view") === "widget";
+    root.dataset.hatchView = widget ? "widget" : "app";
+    if (widget) {
+      root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+      root.dataset.hatchInstance = params.get("hatch_instance") || "";
+      const sizes = ["small", "medium", "large", "watch", "watch_round"];
+      root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+      const style = document.createElement("style");
+      style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+      document.head.prepend(style);
+    }
+  })();
+</script>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#e9eff2; --surface:#ffffff; --surface2:#f2f6f8;
+    --ink:#10222e; --sub:#546a77; --line:#d7e1e7;
+    --accent:#006d7c; --accent-ink:#ffffff;
+    --plat:#ffb400; --plat-ink:#231a00;
+    --next:#c2410c; --next-bg:#fff1e6;
+    --shadow:0 1px 3px rgb(16 34 46 / .10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c161d; --surface:#16242e; --surface2:#1b2c38;
+      --ink:#eef5f8; --sub:#a7bcc7; --line:#2a3f4d;
+      --accent:#2bb3c4; --accent-ink:#06222a;
+      --plat:#ffb400; --plat-ink:#231a00;
+      --next:#ffb27a; --next-bg:#3a2413;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+    padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:14px 12px 10px}
+
+  header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:2px 2px 10px}
+  header h1{font-size:21px;line-height:1.25;margin:0;letter-spacing:.01em}
+  header h1 .arr{color:var(--accent)}
+  .weekday{font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent);
+    border-radius:999px;padding:3px 10px;align-self:center}
+  .fares{margin-left:auto;font-size:13px;color:var(--sub);font-weight:600}
+  .fares b{color:var(--ink)}
+
+  .legend{display:flex;gap:16px;align-items:center;font-size:12px;color:var(--sub);
+    padding:0 2px 10px;flex-wrap:wrap}
+  .legend .sw{display:inline-flex;align-items:center;gap:5px}
+  .mini-plat{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;
+    border-radius:6px;background:var(--plat);color:var(--plat-ink);font-weight:800;font-size:13px}
+  .mini-plat.out{background:transparent;color:var(--sub);border:1.5px solid var(--sub)}
+
+  .panel{display:none}
+  .panel.on{display:block}
+  .panel-head{display:flex;align-items:baseline;gap:10px;padding:2px 2px 8px;flex-wrap:nowrap}
+  .panel-head h2{font-size:16px;margin:0;white-space:nowrap;flex:none}
+  .panel-head .note{font-size:12.5px;color:var(--sub)}
+
+  .rows{display:grid;gap:8px}
+  .row{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:10px 12px;position:relative;
+    display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1.25fr) 18px minmax(0,.85fr);align-items:center;gap:2px;
+  }
+  .row.next{border-color:var(--next);border-width:2px;background:var(--next-bg)}
+  .next-badge{position:absolute;top:-9px;right:12px;background:var(--next);color:#fff;
+    font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;letter-spacing:.03em}
+  @media (prefers-color-scheme: dark){.next-badge{color:#2a1503}}
+  .seg{min-width:0}
+  .seg .time{font-size:23px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .seg .time small{font-size:12px;font-weight:700;color:var(--sub);margin-left:2px}
+  .seg .stop{font-size:12.5px;font-weight:700;line-height:1.35;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .seg .route{font-size:12.5px;color:var(--sub);line-height:1.4;margin-top:2px;font-weight:600}
+  .seg .route b{color:var(--accent);font-size:14px}
+  .seg .sub-line{font-size:11.5px;color:var(--sub);line-height:1.45;margin-top:3px}
+  .arrow{color:var(--sub);font-size:16px;text-align:center;font-weight:700}
+  .plat{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 7px;
+    border-radius:9px;background:var(--plat);color:var(--plat-ink);
+    font-size:19px;font-weight:900;line-height:1;letter-spacing:.01em;flex:none}
+  .plat.sm{min-width:24px;height:24px;font-size:14px;border-radius:7px;padding:0 5px}
+  .plat.out{background:transparent;color:var(--sub);border:1.5px solid var(--sub)}
+  .arrive .time{color:var(--accent)}
+
+  .direct-row{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+    padding:10px 14px;display:flex;align-items:center;gap:12px;position:relative;
+  }
+  .direct-row.next{border-color:var(--next);border-width:2px;background:var(--next-bg)}
+  .direct-row .dep{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+  .direct-row .dep small,.direct-row .arr-t small{font-size:12px;color:var(--sub);font-weight:700}
+  .direct-row .mid{flex:1;min-width:0;font-size:12.5px;color:var(--sub);line-height:1.45;font-weight:600}
+  .direct-row .mid b{color:var(--accent);font-size:14px}
+  .direct-row .arr-t{font-size:24px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;text-align:right}
+  .direct-row .arr-t .unconf{display:block;font-size:11px;color:var(--sub);font-weight:600}
+  .sec-label{font-size:13px;font-weight:800;margin:14px 2px 7px}
+  .sec-label:first-child{margin-top:2px}
+  .sec-label span{color:var(--sub);font-weight:600;font-size:12px;margin-left:6px}
+
+  .supplement{margin-top:12px;background:var(--surface2);border:1px solid var(--line);
+    border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.6}
+  .supplement h3{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:3px 10px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+  .chip b{color:var(--accent)}
+
+  .foot{margin-top:14px;padding:0 2px;font-size:12px;line-height:1.65;color:var(--sub)}
+  .foot .warn{color:var(--next);font-weight:700}
+
+  /* bottom tab bar */
+  nav.tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:10;
+    background:var(--surface);border-top:1px solid var(--line);
+    padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  nav.tabs .inner{max-width:880px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  nav.tabs button{
+    appearance:none;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);
+    border-radius:13px;min-height:52px;padding:6px 4px;cursor:pointer;font:inherit;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  }
+  nav.tabs button .t{font-size:16px;font-weight:800;line-height:1.2}
+  nav.tabs button .s{font-size:11px;color:var(--sub);font-weight:600;line-height:1.2}
+  nav.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  nav.tabs button[aria-selected="true"] .s{color:var(--accent-ink);opacity:.85}
+
+  @media (min-width:720px){
+    .wrap{padding:22px 18px 14px}
+    header h1{font-size:26px}
+    .row{padding:14px 18px;grid-template-columns:minmax(0,1fr) 26px minmax(0,1.3fr) 26px minmax(0,.9fr)}
+    .seg .time{font-size:28px}
+    .plat{min-width:40px;height:40px;font-size:22px}
+    .seg .stop{font-size:14px}
+    .seg .route{font-size:13.5px}
+  }
+  @media (max-width:560px){
+    header h1{font-size:19px}
+    .fares{font-size:12px}
+    .panel-head .note{font-size:11.5px;line-height:1.35}
+    .arrive .stop{font-size:11.5px}
+    .arrive .paren{display:block}
+  }
+  @media (max-width:400px){
+    .seg .time{font-size:20px}
+    .plat{min-width:30px;height:30px;font-size:16px;border-radius:8px}
+    .row{padding:9px 9px;grid-template-columns:minmax(0,1fr) 14px minmax(0,1.3fr) 14px minmax(0,.8fr)}
+    .seg .stop{font-size:11.5px}
+    .direct-row .dep,.direct-row .arr-t{font-size:21px}
+  }
+
+  /* widget */
+  #widget{display:none}
+  html[data-hatch-view="widget"] body{padding:0;background:transparent}
+  html[data-hatch-view="widget"] main.app, html[data-hatch-view="widget"] nav.tabs{display:none}
+  html[data-hatch-view="widget"] #widget{
+    display:flex;flex-direction:column;justify-content:center;gap:4px;
+    height:100vh;padding:16px 24px 12px;color:var(--ink);
+  }
+  #widget .w-label{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.04em}
+  #widget .w-time{font-size:30px;line-height:34px;font-weight:600;font-variant-numeric:tabular-nums;
+    display:flex;align-items:center;gap:10px}
+  #widget .w-line{font-size:14px;line-height:20px;font-weight:600;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  #widget .w-sub{font-size:13px;line-height:18px;color:var(--sub)}
+  #widget .w-more{display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+  #widget .w-more div{font-size:14px;line-height:22px;font-variant-numeric:tabular-nums;font-weight:600}
+  html[data-hatch-size="large"] #widget .w-time{font-size:48px;line-height:52px}
+  html[data-hatch-size="large"] #widget .w-more{display:block}
+  html[data-hatch-size="medium"] #widget .w-more{display:block}
+  html[data-hatch-size="watch"] #widget, html[data-hatch-size="watch_round"] #widget{
+    padding:24px;text-align:center;align-items:center}
+  html[data-hatch-size="small"] #widget, html[data-hatch-size="watch"] #widget,
+  html[data-hatch-size="watch_round"] #widget{gap:2px;padding:14px 24px 10px}
+  html[data-hatch-size="small"] #widget .w-label,
+  html[data-hatch-size="watch"] #widget .w-label,
+  html[data-hatch-size="watch_round"] #widget .w-label{font-size:11px;letter-spacing:0;white-space:nowrap}
+  html[data-hatch-size="small"] #widget .w-time,
+  html[data-hatch-size="watch"] #widget .w-time,
+  html[data-hatch-size="watch_round"] #widget .w-time{font-size:26px;line-height:30px}
+  html[data-hatch-size="small"] #widget .w-time .plat,
+  html[data-hatch-size="watch"] #widget .w-time .plat,
+  html[data-hatch-size="watch_round"] #widget .w-time .plat{min-width:28px;height:28px;font-size:16px}
+  html[data-hatch-size="small"] #widget .w-line,
+  html[data-hatch-size="watch"] #widget .w-line,
+  html[data-hatch-size="watch_round"] #widget .w-line{font-size:13px;line-height:18px}
+  html[data-hatch-size="small"] #widget .w-dest,
+  html[data-hatch-size="small"] #widget .w-when,
+  html[data-hatch-size="watch"] #widget .w-dest,
+  html[data-hatch-size="watch"] #widget .w-when,
+  html[data-hatch-size="watch_round"] #widget .w-dest,
+  html[data-hatch-size="watch_round"] #widget .w-when{display:none}
+  html[data-hatch-size="small"] #widget .w-from,
+  html[data-hatch-size="watch"] #widget .w-from,
+  html[data-hatch-size="watch_round"] #widget .w-from{display:none}
+  html[data-hatch-size="medium"] #widget .w-more{margin-top:4px;padding-top:4px}
+  html[data-hatch-size="medium"] #widget .w-more div:nth-child(2){display:none}
+  html[data-hatch-size="watch"] #widget .w-line,
+  html[data-hatch-size="watch_round"] #widget .w-line{justify-content:center}
+</style>
+</head>
+<body>
+
+<section id="widget" aria-label="次のバス"></section>
+
+<main class="app">
+  <div class="wrap">
+    <header>
+      <h1>六本松 <span class="arr">⇄</span> 千代五丁目</h1>
+      <span class="weekday">平日</span>
+      <span class="fares">天神経由 <b>420円</b>・直通 <b>260円</b></span>
+    </header>
+
+    <div class="legend">
+      <span class="sw"><span class="mini-plat">18A</span>乗るのりば</span>
+      <span class="sw"><span class="mini-plat out">3</span>降りるのりば</span>
+    </div>
+
+    <section class="panel" id="panel-morning" aria-label="往路 朝">
+      <div class="panel-head"><h2>朝 往路</h2><span class="note">六本松 → 天神で乗り換え → 千代五丁目（420円）</span></div>
+      <div class="rows" id="rows-morning"></div>
+    </section>
+
+    <section class="panel" id="panel-evening" aria-label="復路 夕方">
+      <div class="panel-head"><h2>夕方 復路</h2><span class="note">千代五丁目 → 天神で乗り換え → 六本松（420円）</span></div>
+      <div class="rows" id="rows-evening"></div>
+      <div class="supplement">
+        <h3>天神 → 六本松は基本 <span class="plat sm">10</span> 天神協和ビル前から</h3>
+        <div>12・13・140系統に乗れば六本松（福銀前）Bに着きます。17時台は本数が多いです。</div>
+        <div class="chips">
+          <span class="chip"><b>12</b> 17:13</span><span class="chip"><b>12</b> 17:33</span><span class="chip"><b>12</b> 17:53</span>
+          <span class="chip"><b>13</b> 17:05</span><span class="chip"><b>13</b> 17:15</span><span class="chip"><b>13</b> 17:25</span>
+          <span class="chip"><b>13</b> 17:35</span><span class="chip"><b>13</b> 17:55</span>
+          <span class="chip"><b>140</b> 17:30</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-direct" aria-label="直通">
+      <div class="panel-head"><h2>直通（乗り換えなし）</h2><span class="note">260円</span></div>
+      <div id="direct-body"></div>
+    </section>
+
+    <div class="foot">
+      <div class="warn">千代五丁目は2027年1月3日まで、香椎・貝塚方面のりばが東へ120m移設中です。</div>
+      <div>西鉄バス公式・平日時刻表で確認（2026年12月）。時刻は目安です。遅れにご注意ください。</div>
+    </div>
+  </div>
+</main>
+
+<nav class="tabs" aria-label="切り替え">
+  <div class="inner">
+    <button type="button" data-tab="morning" aria-selected="true"><span class="t">朝 往路</span><span class="s">7〜9時 行き</span></button>
+    <button type="button" data-tab="evening" aria-selected="false"><span class="t">夕 復路</span><span class="s">17〜20時 帰り</span></button>
+    <button type="button" data-tab="direct" aria-selected="false"><span class="t">直通</span><span class="s">乗り換えなし</span></button>
+  </div>
+</nav>
+
+<script>
+var MORNING = [
+ {dep:"7:03", from:"六本松（福銀前）", fromPlat:"C", r1:"140", d1:"天神",
+  alight:"天神北", alightPlat:"3", alightTime:"7:19",
+  board:"天神中央郵便局前", boardPlat:"18A", boardTime:"7:30", r2:"23", d2:"西鉄三苫",
+  arr:"7:40", to:"千代五丁目"},
+ {dep:"7:19", from:"六本松（福銀前）", fromPlat:"C", r1:"201", d1:"藤崎",
+  alight:"天神北", alightPlat:"3", alightTime:"7:37",
+  board:"天神中央郵便局前", boardPlat:"18C", boardTime:"7:48", r2:"4-1", d2:"土井営業所",
+  arr:"7:59", to:"千代五丁目"},
+ {dep:"7:24", from:"六本松（福銀前）", fromPlat:"C", r1:"7", d1:"天神",
+  alight:"天神北", alightPlat:"3", alightTime:"7:40",
+  board:"天神中央郵便局前", boardPlat:"18A", boardTime:"7:50", r2:"23", d2:"大蔵",
+  arr:"8:01", to:"千代五丁目"},
+ {dep:"7:51", from:"六本松（福銀前）", fromPlat:"C", r1:"快速8", d1:"博多駅前",
+  alight:"天神警固神社・三越前", alightPlat:"", alightTime:"8:02",
+  board:"天神ソラリアステージ前", boardPlat:"2A", boardTime:"8:12", r2:"20", d2:"貝塚駅",
+  arr:"8:25", to:"千代五丁目"},
+ {dep:"7:53", from:"六本松（こんどう美容室）", fromPlat:"E", r1:"13", d1:"吉塚営業所",
+  alight:"天神大和証券前", alightPlat:"14", alightTime:"8:12",
+  board:"天神中央郵便局前", boardPlat:"18B", boardTime:"8:24", r2:"23", d2:"下原",
+  arr:"8:35", to:"千代五丁目"},
+ {dep:"8:05", from:"六本松（こんどう美容室）", fromPlat:"E", r1:"13", d1:"吉塚営業所",
+  alight:"天神大和証券前", alightPlat:"14", alightTime:"8:24",
+  board:"天神中央郵便局前", boardPlat:"18C", boardTime:"8:34", r2:"4-3", d2:"土井営業所",
+  arr:"8:45", to:"千代五丁目"}
+];
+
+var EVENING = [
+ {dep:"17:16", from:"千代五丁目", fromPlat:"", r1:"28", d1:"大濠公園",
+  alight:"天神中央郵便局前", alightPlat:"16", alightTime:"17:29",
+  board:"天神ビジネスセンター前", boardPlat:"12", boardTime:"17:43", r2:"快速13", d2:"桧原",
+  arr:"18:00", to:"六本松（福銀前）", toPlat:"B"},
+ {dep:"17:25", from:"千代五丁目", fromPlat:"", r1:"21", d1:"天神",
+  alight:"天神三丁目", alightPlat:"15", alightTime:"17:41",
+  board:"天神協和ビル前", boardPlat:"10", boardTime:"17:53", r2:"12", d2:"片江",
+  arr:"18:11", to:"六本松（福銀前）", toPlat:"B"},
+ {dep:"17:36", from:"千代五丁目", fromPlat:"", r1:"23-2", d1:"天神",
+  alight:"天神三丁目", alightPlat:"15", alightTime:"17:53",
+  board:"天神協和ビル前", boardPlat:"10", boardTime:"18:03", r2:"13", d2:"桧原",
+  arr:"18:23", to:"六本松（福銀前）", toPlat:"B"},
+ {dep:"18:36", from:"千代五丁目", fromPlat:"", r1:"27", d1:"大濠公園",
+  alight:"天神三丁目", alightPlat:"15", alightTime:"18:49",
+  board:"天神協和ビル前", boardPlat:"10", boardTime:"19:07", r2:"12", d2:"片江",
+  arr:"19:23", to:"六本松（福銀前）", toPlat:"B"},
+ {dep:"18:55", from:"千代五丁目", fromPlat:"", r1:"20", d1:"天神",
+  alight:"天神ワンビル前", alightPlat:"7C", alightTime:"19:13",
+  board:"天神ワンビル前", boardPlat:"7A", boardTime:"19:23", r2:"7", d2:"姪浜駅南口",
+  arr:"19:35", to:"六本松（福銀前）", toPlat:"A"},
+ {dep:"19:05", from:"千代五丁目", fromPlat:"", r1:"23", d1:"天神",
+  alight:"天神三丁目", alightPlat:"15", alightTime:"19:17",
+  board:"天神ワンビル前", boardPlat:"7A", boardTime:"19:32", r2:"7", d2:"姪浜",
+  arr:"19:45", to:"六本松（福銀前）", toPlat:"A"},
+ {dep:"19:15", from:"千代五丁目", fromPlat:"", r1:"28", d1:"大濠公園",
+  alight:"天神三丁目", alightPlat:"15", alightTime:"19:28",
+  board:"天神協和ビル前", boardPlat:"10", boardTime:"19:42", r2:"12", d2:"片江",
+  arr:"19:57", to:"六本松（福銀前）", toPlat:"B"}
+];
+
+var DIRECT = [
+ {label:"朝　六本松 → 千代五丁目", sub:"20系統・貝塚駅行き", rows:[
+   {dep:"7:15", from:"六本松（こんどう美容室）", fromPlat:"E", r:"20", d:"貝塚駅", arr:"7:49", to:"千代五丁目"},
+   {dep:"7:35", from:"六本松（こんどう美容室）", fromPlat:"E", r:"20", d:"貝塚駅", arr:"", to:"千代五丁目", unconf:true},
+   {dep:"8:05", from:"六本松（こんどう美容室）", fromPlat:"E", r:"20", d:"貝塚駅", arr:"8:40", to:"千代五丁目"},
+   {dep:"8:39", from:"六本松（こんどう美容室）", fromPlat:"E", r:"20", d:"貝塚駅", arr:"", to:"千代五丁目", unconf:true}
+ ]},
+ {label:"夕方　千代五丁目 → 六本松", sub:"20系統・福岡タワー行き", rows:[
+   {dep:"17:10", from:"千代五丁目", fromPlat:"", r:"20", d:"福岡タワー", arr:"17:51", to:"六本松（こんどう美容室）", toPlat:"D"},
+   {dep:"18:15", from:"千代五丁目", fromPlat:"", r:"20", d:"福岡タワー", arr:"", to:"六本松（こんどう美容室）", toPlat:"D", unconf:true},
+   {dep:"18:40", from:"千代五丁目", fromPlat:"", r:"20", d:"福岡タワー", arr:"", to:"六本松（こんどう美容室）", toPlat:"D", unconf:true},
+   {dep:"19:19", from:"千代五丁目", fromPlat:"", r:"20", d:"福岡タワー", arr:"19:53", to:"六本松（こんどう美容室）", toPlat:"D"}
+ ]},
+ {label:"朝　大濠公園 → 千代五丁目", sub:"27・28系統", rows:[
+   {dep:"7:43", from:"大濠公園", fromPlat:"", r:"27・28", d:"", arr:"8:07", to:"千代五丁目"},
+   {dep:"8:23", from:"大濠公園", fromPlat:"", r:"27・28", d:"", arr:"8:47", to:"千代五丁目"},
+   {dep:"8:43", from:"大濠公園", fromPlat:"", r:"27・28", d:"", arr:"9:07", to:"千代五丁目"}
+ ]}
+];
+
+function mins(t){ var p=t.split(":"); return (+p[0])*60 + (+p[1]); }
+function nowMins(){ var d=new Date(); return d.getHours()*60 + d.getMinutes(); }
+function plat(p, cls){ return p ? '<span class="plat '+(cls||"")+'">'+p+'</span>' : ''; }
+
+function viaRow(x){
+  return '<div class="row" data-dep="'+x.dep+'">'
+    + '<div class="seg"><div class="time">'+x.dep+'<small>発</small></div>'
+    +   '<div class="stop">'+plat(x.fromPlat)+'<span>'+x.from+'</span></div>'
+    +   '<div class="route"><b>'+x.r1+'</b> '+x.d1+'行き</div></div>'
+    + '<div class="arrow">›</div>'
+    + '<div class="seg"><div class="stop">'+plat(x.boardPlat)+'<span>'+x.board+'</span></div>'
+    +   '<div class="route">'+x.boardTime+'発 <b>'+x.r2+'</b> '+x.d2+'行き</div>'
+    +   '<div class="sub-line">降車：'+x.alight+(x.alightPlat?' <span class="plat sm out">'+x.alightPlat+'</span>':'')+' '+x.alightTime+'着</div></div>'
+    + '<div class="arrow">›</div>'
+    + '<div class="seg arrive"><div class="time">'+x.arr+'<small>着</small></div>'
+    +   '<div class="stop">'+(x.toPlat?plat(x.toPlat,"sm"):"")+'<span>'+x.to.replace("（",'<span class="paren">（')+(x.to.indexOf("（")>=0?"</span>":"")+'</span></div></div>'
+    + '</div>';
+}
+
+function directRow(x){
+  var arrHtml = x.arr
+    ? x.arr+'<small>着</small>'
+    : '<span class="unconf">到着時刻<br>未確認</span>';
+  return '<div class="direct-row" data-dep="'+x.dep+'">'
+    + '<div class="dep">'+x.dep+'<small>発</small></div>'
+    + plat(x.fromPlat)
+    + '<div class="mid">'+x.from+'<br><b>'+x.r+'</b>'+(x.d?' '+x.d+'行き':'')+' → '+x.to+(x.toPlat?' '+x.toPlat+'のりば':'')+'</div>'
+    + '<div class="arr-t">'+arrHtml+'</div></div>';
+}
+
+document.getElementById("rows-morning").innerHTML = MORNING.map(viaRow).join("");
+document.getElementById("rows-evening").innerHTML = EVENING.map(viaRow).join("");
+document.getElementById("direct-body").innerHTML = DIRECT.map(function(sec){
+  return '<div class="sec-label">'+sec.label+'<span>'+sec.sub+'</span></div>'
+       + '<div class="rows">'+sec.rows.map(directRow).join("")+'</div>';
+}).join("");
+
+/* tabs */
+var buttons = Array.prototype.slice.call(document.querySelectorAll("nav.tabs button"));
+function selectTab(name){
+  buttons.forEach(function(b){ b.setAttribute("aria-selected", b.dataset.tab===name ? "true" : "false"); });
+  ["morning","evening","direct"].forEach(function(n){
+    document.getElementById("panel-"+n).classList.toggle("on", n===name);
+  });
+  window.scrollTo(0,0);
+}
+buttons.forEach(function(b){ b.addEventListener("click", function(){ selectTab(b.dataset.tab); }); });
+selectTab(new Date().getHours() >= 12 ? "evening" : "morning");
+
+/* next-bus highlight */
+function markNext(){
+  var now = nowMins();
+  document.querySelectorAll(".next-badge").forEach(function(e){ e.remove(); });
+  document.querySelectorAll(".row.next,.direct-row.next").forEach(function(e){ e.classList.remove("next"); });
+  ["rows-morning","rows-evening"].forEach(function(id){
+    var rows = document.getElementById(id).children;
+    for (var i=0;i<rows.length;i++){
+      var dep = mins(rows[i].dataset.dep);
+      if (dep >= now){
+        rows[i].classList.add("next");
+        var badge = document.createElement("span");
+        badge.className = "next-badge";
+        var diff = dep - now;
+        badge.textContent = diff <= 180 ? "次の便・あと"+diff+"分" : "次の便";
+        rows[i].appendChild(badge);
+        break;
+      }
+    }
+  });
+}
+markNext();
+setInterval(markNext, 30000);
+
+/* widget: next commute bus */
+(function(){
+  var now = nowMins(), h = new Date().getHours();
+  var list, label, idx = -1;
+  if (h < 12){ list = MORNING; label = '朝・六本松発<span class="w-dest"> → 千代五丁目</span>'; }
+  else { list = EVENING; label = '夕・千代五丁目発<span class="w-dest"> → 六本松</span>'; }
+  for (var i=0;i<list.length;i++){ if (mins(list[i].dep) >= now){ idx = i; break; } }
+  if (idx === -1){ /* after last bus: show tomorrow morning first */
+    list = MORNING; label = '明朝・六本松発<span class="w-dest"> → 千代五丁目</span>'; idx = 0;
+  }
+  var x = list[idx];
+  var diff = mins(x.dep) - now;
+  var when = (diff >= 0 && diff <= 180) ? "あと"+diff+"分" : "平日";
+  var more = list.slice(idx+1, idx+3).map(function(y){
+    return '<div>'+y.dep+'発 → '+y.arr+'着</div>';
+  }).join("");
+  document.getElementById("widget").innerHTML =
+      '<div class="w-label">'+label+'<span class="w-when">（'+when+'）</span></div>'
+    + '<div class="w-time">'+x.dep+'<span style="font-size:16px;color:var(--sub)">発</span>'+plat(x.fromPlat)+'</div>'
+    + '<div class="w-line"><span class="w-from">'+x.from+'</span> <b>'+x.r1+'</b> '+x.d1+'行き</div>'
+    + '<div class="w-line">天神 '+plat(x.boardPlat,"sm")+' '+x.boardTime+'発 <b>'+x.r2+'</b> → '+x.arr+'着</div>'
+    + (more ? '<div class="w-more">'+more+'</div>' : '');
+})();
+</script>
+</body>
+</html>
