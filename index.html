@@ -123,6 +123,30 @@
     padding:3px 10px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
   .chip b{color:var(--accent)}
 
+
+  /* route stops (Tenjin area) */
+  .routes{margin-top:18px;background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;box-shadow:var(--shadow);padding:14px}
+  .routes h2{font-size:16px;margin:0 0 4px}
+  .routes .routes-note{font-size:12.5px;color:var(--sub);line-height:1.55;margin:0 0 10px}
+  .route-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .route-btns button{appearance:none;border:1.5px solid var(--accent);background:var(--surface2);
+    color:var(--accent);border-radius:999px;min-height:44px;min-width:56px;padding:8px 14px;
+    font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+  .route-btns button[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink)}
+  .route-panel{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .route-panel.on{display:block}
+  .route-dir{margin:0 0 12px}
+  .route-dir:last-child{margin-bottom:2px}
+  .route-dir h3{font-size:14px;margin:0 0 7px;color:var(--accent)}
+  .stop-list{list-style:none;margin:0;padding:0}
+  .stop-list li{display:flex;align-items:center;gap:8px;padding:6px 2px;font-size:14px;font-weight:600;line-height:1.4}
+  .stop-list li+li{border-top:1px dashed var(--line)}
+  .stop-list .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent);margin:0 4px}
+  .stop-list .end{font-size:11px;font-weight:800;color:var(--next);border:1px solid var(--next);
+    border-radius:999px;padding:1px 7px}
+  .route-note{font-size:12px;color:var(--sub);line-height:1.55;margin:6px 0 0}
+
   .foot{margin-top:14px;padding:0 2px;font-size:12px;line-height:1.65;color:var(--sub)}
   .foot .warn{color:var(--next);font-weight:700}
 
@@ -258,9 +282,17 @@
       <div id="direct-body"></div>
     </section>
 
+
+    <section class="routes" aria-label="系統ごとの天神付近の通過停留所">
+      <h2>系統番号で見る 天神付近の通過停留所</h2>
+      <p class="routes-note">乗るバスの番号をタップすると、天神付近で通る主な停留所を順番に表示します。黄色の数字はのりば番号です。</p>
+      <div class="route-btns" id="route-btns"></div>
+      <div id="route-panels"></div>
+    </section>
+
     <div class="foot">
       <div class="warn">千代五丁目は2027年1月3日まで、香椎・貝塚方面のりばが東へ120m移設中です。</div>
-      <div>西鉄バス公式・平日時刻表で確認（2026年12月）。時刻は目安です。遅れにご注意ください。</div>
+      <div>西鉄バス公式・平日時刻表で確認（2026年12月）。系統ごとの通過停留所はジョルダン等の停車順で確認した主な停留所です。時刻は目安です。遅れにご注意ください。</div>
     </div>
   </div>
 </main>
@@ -388,6 +420,104 @@ document.getElementById("direct-body").innerHTML = DIRECT.map(function(sec){
   return '<div class="sec-label">'+sec.label+'<span>'+sec.sub+'</span></div>'
        + '<div class="rows">'+sec.rows.map(directRow).join("")+'</div>';
 }).join("");
+
+
+/* route stops around Tenjin (main stops, verified Dec 2026) */
+var ROUTES = [
+ {no:"140", dirs:[
+   {label:"朝　六本松 → 天神", stops:[["大名二丁目"],["西鉄グランドホテル前"],["天神証券ビル前","13B"],["天神北（フタタ前）","3","終点"]]},
+   {label:"夕　天神 → 六本松（片江方面）", stops:[["天神協和ビル前","10"],["西鉄グランドホテル前"],["大名二丁目"],["赤坂門"],["警固町"]]}
+ ]},
+ {no:"201", dirs:[
+   {label:"朝　六本松 → 藤崎", stops:[["警固町"],["天神警固神社・三越前"],["天神高速バスターミナル前","1A"],["天神北（フタタ前）","3"],["那の津口"]],
+    note:"天神北のあと都市高速へ入ります。"}
+ ]},
+ {no:"7", dirs:[
+   {label:"朝　六本松 → 天神", stops:[["今泉一丁目"],["天神警固神社・三越前"],["天神高速バスターミナル前","1C"],["天神北（フタタ前）","3","終点"]]},
+   {label:"夕　天神 → 六本松（姪浜方面）", stops:[["天神ワンビル前","7A"],["天神警固神社・三越前"],["今泉一丁目"],["警固一丁目"]]}
+ ]},
+ {no:"快速8", dirs:[
+   {label:"朝　六本松 → 博多駅前", stops:[["警固町"],["天神警固神社・三越前"],["天神一丁目"],["キャナルシティ博多前"],["祇園町"],["博多駅前"]]}
+ ]},
+ {no:"13", dirs:[
+   {label:"朝　六本松 → 吉塚営業所", stops:[["大名二丁目"],["西鉄グランドホテル前"],["天神証券ビル前","13B"],["天神大和証券前","14"],["アクロス福岡・水鏡天満宮前"],["川端町・博多座前"]]},
+   {label:"夕　天神 → 六本松（桧原方面）", stops:[["アクロス福岡・水鏡天満宮前"],["天神ビジネスセンター前","12"],["天神協和ビル前","10"],["西鉄グランドホテル前"],["大名二丁目"],["赤坂門"]]}
+ ]},
+ {no:"快速13", dirs:[
+   {label:"夕　天神 → 六本松（桧原方面）", stops:[["天神ビジネスセンター前","12"],["天神協和ビル前","10"],["西鉄グランドホテル前"],["赤坂門"],["大手門・平和台陸上競技場入口"]],
+    note:"快速区間のため、大名二丁目などは通り過ぎます。"}
+ ]},
+ {no:"12", dirs:[
+   {label:"夕　天神 → 六本松（片江方面）", stops:[["アクロス福岡・水鏡天満宮前"],["天神ビジネスセンター前","12"],["天神協和ビル前","10"],["西鉄グランドホテル前"],["大名二丁目"],["赤坂門"]]}
+ ]},
+ {no:"20", dirs:[
+   {label:"朝・直通　六本松 → 千代五丁目（貝塚駅方面）", stops:[["渡辺通二丁目"],["天神南"],["天神ソラリアステージ前","2A"],["福岡市民ホール"],["対馬小路"],["築港本町"],["築港口"],["千鳥橋（3号線）"]]},
+   {label:"夕・直通　千代五丁目 → 六本松（福岡タワー方面）／天神止まり", stops:[["築港口"],["築港本町"],["対馬小路"],["福岡市民ホール"],["天神北（ミーナ天神前）","9"],["天神ワンビル前","7C"],["天神南"],["渡辺通二丁目"]]}
+ ]},
+ {no:"23", dirs:[
+   {label:"朝　天神 → 千代五丁目", stops:[["天神中央郵便局前","18A・18B"],["天神四丁目"],["中洲"],["博多五町"],["蔵本"],["石堂大橋"],["千鳥橋（3号線）"]]},
+   {label:"夕　千代五丁目 → 天神", stops:[["千鳥橋（3号線）"],["石堂大橋"],["蔵本"],["博多五町"],["中洲"],["天神四丁目"],["天神三丁目","15","終点"]],
+    note:"帰りは天神三丁目が終点です（天神中央郵便局前は行きの始発のりば）。"}
+ ]},
+ {no:"23-2", dirs:[
+   {label:"夕　千代五丁目 → 天神", stops:[["蔵本"],["博多五町"],["中洲"],["天神四丁目"],["天神三丁目","15","終点"]],
+    note:"行き（香椎パークポート方面）は天神中央郵便局前18Cのりばから出ます。"}
+ ]},
+ {no:"21", dirs:[
+   {label:"夕　千代五丁目 → 天神", stops:[["蔵本"],["博多五町"],["中洲"],["天神四丁目"],["天神三丁目","15","終点"]],
+    note:"行き（雁の巣方面）は天神中央郵便局前18Aのりばから出ます。"}
+ ]},
+ {no:"4-1", dirs:[
+   {label:"朝　天神 → 千代五丁目（土井営業所方面）", stops:[["天神中央郵便局前","18C"],["天神四丁目"],["中洲"],["博多五町"],["蔵本"],["石堂大橋"],["千鳥橋（3号線）"]]}
+ ]},
+ {no:"4-3", dirs:[
+   {label:"朝　天神 → 千代五丁目（土井営業所方面）", stops:[["天神中央郵便局前","18C"],["天神四丁目"],["中洲"],["博多五町"],["蔵本"],["石堂大橋"],["千鳥橋（3号線）"]]}
+ ]},
+ {no:"27", dirs:[
+   {label:"朝・直通　大濠公園 → 千代五丁目", stops:[["舞鶴一丁目"],["天神三丁目"],["天神中央郵便局前","18B"],["天神四丁目"],["中洲"],["博多五町"],["蔵本"]]},
+   {label:"夕　千代五丁目 → 大濠公園", stops:[["中洲"],["天神四丁目"],["天神三丁目","15"],["天神中央郵便局前","16"],["舞鶴一丁目"],["法務局前"],["平和台通り"]]}
+ ]},
+ {no:"28", dirs:[
+   {label:"朝・直通　大濠公園 → 千代五丁目", stops:[["舞鶴一丁目"],["天神三丁目"],["天神中央郵便局前","18B"],["天神四丁目"],["中洲"],["博多五町"],["蔵本"]]},
+   {label:"夕　千代五丁目 → 大濠公園", stops:[["中洲"],["天神四丁目"],["天神三丁目","15"],["天神中央郵便局前","16"],["舞鶴一丁目"],["法務局前"],["平和台通り"]]}
+ ]}
+];
+
+(function(){
+  var btnsHtml = "", panelsHtml = "";
+  ROUTES.forEach(function(r, i){
+    btnsHtml += '<button type="button" data-route="'+i+'" aria-expanded="false" aria-controls="route-panel-'+i+'">'+r.no+'</button>';
+    panelsHtml += '<div class="route-panel" id="route-panel-'+i+'">'
+      + r.dirs.map(function(d){
+          return '<div class="route-dir"><h3>'+r.no+'系統　'+d.label+'</h3>'
+            + '<ol class="stop-list">'
+            + d.stops.map(function(st){
+                return '<li><span class="dot"></span><span>'+st[0]+'</span>'
+                  + (st[1] ? '<span class="plat sm">'+st[1]+'</span>' : '')
+                  + (st[2] ? '<span class="end">'+st[2]+'</span>' : '')
+                  + '</li>';
+              }).join("")
+            + '</ol>'
+            + (d.note ? '<p class="route-note">'+d.note+'</p>' : '')
+            + '</div>';
+        }).join("")
+      + '</div>';
+  });
+  document.getElementById("route-btns").innerHTML = btnsHtml;
+  document.getElementById("route-panels").innerHTML = panelsHtml;
+  var rbtns = Array.prototype.slice.call(document.querySelectorAll("#route-btns button"));
+  rbtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      var wasOpen = b.getAttribute("aria-expanded") === "true";
+      rbtns.forEach(function(x){ x.setAttribute("aria-expanded","false"); });
+      document.querySelectorAll(".route-panel").forEach(function(pn){ pn.classList.remove("on"); });
+      if (!wasOpen){
+        b.setAttribute("aria-expanded","true");
+        document.getElementById("route-panel-"+b.dataset.route).classList.add("on");
+      }
+    });
+  });
+})();
 
 /* tabs */
 var buttons = Array.prototype.slice.call(document.querySelectorAll("nav.tabs button"));
