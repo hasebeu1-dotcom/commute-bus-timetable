@@ -320,15 +320,15 @@
     </section>
 
     <section class="panel" id="panel-evening" aria-label="復路 夕方">
-      <div class="panel-head"><h2>夕方 復路</h2><span class="note">千代五丁目 → 天神で乗り換え → 六本松（420円）</span></div>
+      <div class="panel-head"><h2>夕方 復路</h2><span class="note">千代五丁目17:30以降発 → 天神で乗り換え → 六本松（420円）</span></div>
       <div class="all20" id="all20"></div>
       <div class="rows" id="rows-evening"></div>
       <div class="supplement">
         <h3>天神 → 六本松は基本 <span class="plat sm">10</span> 天神協和ビル前から</h3>
         <div><span class="sys sm"><small>系統</small>12</span> <span class="sys sm"><small>系統</small>13</span> <span class="sys sm"><small>系統</small>140</span> に乗れば六本松（福銀前）Bに着きます。17時台は本数が多いです。</div>
         <div class="chips">
-          <span class="chip"><span class="sys sm"><small>系統</small>12</span> 17:13</span><span class="chip"><span class="sys sm"><small>系統</small>12</span> 17:33</span><span class="chip"><span class="sys sm"><small>系統</small>12</span> 17:53</span>
-          <span class="chip"><span class="sys sm"><small>系統</small>13</span> 17:05</span><span class="chip"><span class="sys sm"><small>系統</small>13</span> 17:15</span><span class="chip"><span class="sys sm"><small>系統</small>13</span> 17:25</span>
+          <span class="chip"><span class="sys sm"><small>系統</small>12</span> 17:33</span><span class="chip"><span class="sys sm"><small>系統</small>12</span> 17:53</span>
+          
           <span class="chip"><span class="sys sm"><small>系統</small>13</span> 17:35</span><span class="chip"><span class="sys sm"><small>系統</small>13</span> 17:55</span>
           <span class="chip"><span class="sys sm"><small>系統</small>140</span> 17:30</span>
         </div>
@@ -439,7 +439,7 @@
 <nav class="tabs" aria-label="切り替え">
   <div class="inner">
     <button type="button" data-tab="morning" aria-selected="true"><span class="t">朝 往路</span><span class="s">7〜9時 行き</span></button>
-    <button type="button" data-tab="evening" aria-selected="false"><span class="t">夕 復路</span><span class="s">17〜20時 帰り</span></button>
+    <button type="button" data-tab="evening" aria-selected="false"><span class="t">夕 復路</span><span class="s">17:30〜20時 帰り</span></button>
     <button type="button" data-tab="direct" aria-selected="false"><span class="t">直通</span><span class="s">乗り換えなし</span></button>
   </div>
 </nav>
@@ -473,22 +473,6 @@ var MORNING = [
 ];
 
 var EVENING = [
- {dep:"17:05", from:"千代五丁目", fromPlat:"", r1:"23", d1:"天神",
-  alight:"天神三丁目", alightPlat:"15", alightTime:"17:21",
-  board:"天神協和ビル前", boardPlat:"10", boardTime:"17:35", r2:"13", d2:"片江",
-  arr:"17:55", to:"六本松（福銀前）", toPlat:"B"},
- {dep:"17:10", from:"千代五丁目", fromPlat:"", r1:"23", d1:"天神",
-  alight:"天神三丁目", alightPlat:"15", alightTime:"17:26",
-  board:"天神協和ビル前", boardPlat:"10", boardTime:"17:45", r2:"快速13", d2:"桧原",
-  arr:"18:00", to:"六本松（福銀前）", toPlat:"B"},
- {dep:"17:16", from:"千代五丁目", fromPlat:"", r1:"28", d1:"大濠公園",
-  alight:"天神中央郵便局前", alightPlat:"16", alightTime:"17:29",
-  board:"天神ビジネスセンター前", boardPlat:"12", boardTime:"17:43", r2:"快速13", d2:"桧原",
-  arr:"18:00", to:"六本松（福銀前）", toPlat:"B"},
- {dep:"17:25", from:"千代五丁目", fromPlat:"", r1:"21", d1:"天神",
-  alight:"天神三丁目", alightPlat:"15", alightTime:"17:41",
-  board:"天神協和ビル前", boardPlat:"10", boardTime:"17:53", r2:"12", d2:"片江",
-  arr:"18:11", to:"六本松（福銀前）", toPlat:"B"},
  {dep:"17:36", from:"千代五丁目", fromPlat:"", r1:"23-2", d1:"天神",
   alight:"天神三丁目", alightPlat:"15", alightTime:"17:53",
   board:"天神協和ビル前", boardPlat:"10", boardTime:"18:03", r2:"13", d2:"桧原",
@@ -727,15 +711,15 @@ var ROUTES = [
 })();
 
 
-/* 帰り 20番台全便（千代五丁目発・平日17〜20時、NAVITIME平日時刻表で確認 2026-12-21） */
+/* 帰り 20番台全便（千代五丁目発・平日17:30〜20時、NAVITIME平日時刻表で確認 2026-12-21） */
 var ALL20 = [
- {h:"17時", buses:[["17:05","23","天神止"],["17:10","20","★直通・六本松"],["17:10","23","天神止"],["17:16","28","大濠公園"],["17:25","20","天神止"],["17:25","21","天神止"],["17:36","27","大濠公園"],["17:36","23-2","天神止"],["17:45","23","天神止"],["17:50","20","天神止"],["17:56","27","大濠公園"]]},
+ {h:"17時", buses:[["17:36","27","大濠公園"],["17:36","23-2","天神止"],["17:45","23","天神止"],["17:50","20","天神止"],["17:56","27","大濠公園"]]},
  {h:"18時", buses:[["18:05","23","天神止"],["18:10","23","天神止"],["18:15","20","★直通・六本松"],["18:16","28","大濠公園"],["18:25","21","天神止"],["18:36","27","大濠公園"],["18:40","20","★直通・六本松"],["18:43","23-2","天神止"],["18:45","23","天神止"],["18:55","20","天神止"],["18:55","27","大濠公園"]]},
  {h:"19時", buses:[["19:05","23","天神止"],["19:15","28","大濠公園"],["19:19","20","★直通・六本松"],["19:25","21","天神止"],["19:35","27","大濠公園"],["19:45","20","天神止"],["19:45","23","天神止"],["19:55","23","天神止"]]}
 ];
 document.getElementById("all20").innerHTML =
-  '<h3>帰りの20番台 全便（千代五丁目発）</h3>'
-  + '<p class="all20-note">平日17〜20時の20・21・23・23-2・27・28系統を時刻順に表示。★直通は乗り換えなしで六本松へ。天神止は天神三丁目15／天神ワンビル前7Cが終点、大濠公園行きは天神三丁目15で降りて乗り換え。下のカードは乗り換え案内つきの便です。</p>'
+  '<h3>帰りの20番台 全便（千代五丁目発・17:30以降）</h3>'
+  + '<p class="all20-note">平日17:30〜20時の20・21・23・23-2・27・28系統を時刻順に表示。★直通は乗り換えなしで六本松へ。天神止は天神三丁目15／天神ワンビル前7Cが終点、大濠公園行きは天神三丁目15で降りて乗り換え。下のカードは乗り換え案内つきの便です。</p>'
   + ALL20.map(function(g){
       return '<div class="hour"><b class="h">'+g.h+'</b><div class="bus-chips">'
         + g.buses.map(function(b){
