@@ -147,6 +147,26 @@
     border-radius:999px;padding:1px 7px}
   .route-note{font-size:12px;color:var(--sub);line-height:1.55;margin:6px 0 0}
 
+  /* Tenjin stop map (toggle) */
+  .map-toggle{appearance:none;width:100%;border:1.5px solid var(--accent);background:var(--accent);
+    color:var(--accent-ink);border-radius:12px;min-height:48px;padding:10px 14px;margin:0 0 12px;
+    font:inherit;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .map-toggle .chev{transition:transform .2s}
+  .map-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .tenjin-map{display:none;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--surface2);padding:8px}
+  .tenjin-map.on{display:block}
+  .tenjin-map svg{display:block;width:100%;height:auto;max-height:72vh}
+  .tenjin-map .map-note{font-size:11.5px;color:var(--sub);line-height:1.55;margin:6px 2px 2px}
+  .tenjin-map text{font-family:inherit}
+  .map-road{stroke:var(--line);stroke-width:14;stroke-linecap:round}
+  .map-road-name{fill:var(--sub);font-size:10px;font-weight:700;letter-spacing:.08em}
+  .map-stop-dot{fill:var(--surface);stroke:var(--accent);stroke-width:2.5}
+  .map-stop-name{fill:var(--ink);font-size:10.5px;font-weight:700}
+  .map-plat{fill:var(--plat)}
+  .map-plat-text{fill:var(--plat-ink);font-size:9px;font-weight:900;text-anchor:middle}
+  .map-dir{fill:var(--sub);font-size:10px;font-weight:700}
+
   .foot{margin-top:14px;padding:0 2px;font-size:12px;line-height:1.65;color:var(--sub)}
   .foot .warn{color:var(--next);font-weight:700}
 
@@ -286,6 +306,80 @@
     <section class="routes" aria-label="系統ごとの天神付近の通過停留所">
       <h2>系統番号で見る 天神付近の通過停留所</h2>
       <p class="routes-note">乗るバスの番号をタップすると、天神付近で通る主な停留所を順番に表示します。黄色の数字はのりば番号です。</p>
+      <button type="button" class="map-toggle" id="map-toggle" aria-expanded="false" aria-controls="tenjin-map">天神周辺バス停マップ <span class="chev">▾</span></button>
+      <div class="tenjin-map" id="tenjin-map">
+          <svg viewBox="0 0 360 500" role="img" aria-label="天神周辺バス停の略図">
+          <line class="map-road" x1="14" y1="86" x2="350" y2="86"/>
+          <line class="map-road" x1="14" y1="262" x2="350" y2="262"/>
+          <line class="map-road" x1="14" y1="398" x2="350" y2="398"/>
+          <line class="map-road" x1="190" y1="26" x2="190" y2="478"/>
+          <text class="map-road-name" x="20" y="72">昭和通り</text>
+          <text class="map-road-name" x="20" y="248">明治通り</text>
+          <text class="map-road-name" x="20" y="384">国体道路</text>
+          <text class="map-road-name" x="196" y="478">渡辺通り</text>
+          <text class="map-dir" x="338" y="24">北 ↑</text>
+                              <circle class="map-stop-dot" cx="128" cy="86" r="5"/>
+          <text class="map-stop-name" x="128" y="70" text-anchor="middle">天神中央郵便局前</text>
+          <rect class="map-plat" x="176" y="59" width="43" height="14" rx="4"/>
+          <text class="map-plat-text" x="197" y="69.5">16・18</text>
+          <circle class="map-stop-dot" cx="232" cy="86" r="5"/>
+          <text class="map-stop-name" x="232" y="70" text-anchor="middle">天神三丁目</text>
+          <rect class="map-plat" x="221" y="94" width="22" height="14" rx="4"/>
+          <text class="map-plat-text" x="232" y="104.5">15</text>
+          <circle class="map-stop-dot" cx="306" cy="86" r="5"/>
+          <text class="map-stop-name" x="306" y="72" text-anchor="middle">天神四丁目</text>
+          <circle class="map-stop-dot" cx="344" cy="86" r="5"/>
+          <text class="map-stop-name" x="352" y="108" text-anchor="end">中洲 →</text>
+          <circle class="map-stop-dot" cx="190" cy="52" r="5"/>
+          <text class="map-stop-name" x="176" y="56" text-anchor="end">天神北</text>
+          <rect class="map-plat" x="147" y="60" width="29" height="14" rx="4"/>
+          <text class="map-plat-text" x="161" y="70.5">3・9</text>
+          <circle class="map-stop-dot" cx="176" cy="150" r="5"/>
+          <text class="map-stop-name" x="166" y="154" text-anchor="end">天神ワンビル前</text>
+          <rect class="map-plat" x="123" y="158" width="43" height="14" rx="4"/>
+          <text class="map-plat-text" x="144" y="168.5">7A・7C</text>
+          <circle class="map-stop-dot" cx="204" cy="150" r="5"/>
+          <text class="map-stop-name" x="214" y="148" text-anchor="start">天神ソラリア</text>
+          <text class="map-stop-name" x="214" y="160" text-anchor="start">ステージ前</text>
+          <rect class="map-plat" x="214" y="164" width="22" height="14" rx="4"/>
+          <text class="map-plat-text" x="225" y="174.5">2A</text>
+          <circle class="map-stop-dot" cx="176" cy="208" r="5"/>
+          <text class="map-stop-name" x="166" y="212" text-anchor="end">天神大丸前</text>
+          <rect class="map-plat" x="146" y="216" width="20" height="14" rx="4"/>
+          <text class="map-plat-text" x="156" y="226.5">4</text>
+          <circle class="map-stop-dot" cx="190" cy="452" r="5"/>
+          <text class="map-stop-name" x="204" y="456" text-anchor="start">天神南</text>
+          <circle class="map-stop-dot" cx="36" cy="262" r="5"/>
+          <text class="map-stop-name" x="36" y="286" text-anchor="middle">赤坂門</text>
+          <circle class="map-stop-dot" cx="84" cy="262" r="5"/>
+          <text class="map-stop-name" x="84" y="236" text-anchor="middle">大名二丁目</text>
+          <circle class="map-stop-dot" cx="128" cy="262" r="5"/>
+          <text class="map-stop-name" x="108" y="292" text-anchor="middle">西鉄グランド</text>
+          <text class="map-stop-name" x="108" y="304" text-anchor="middle">ホテル前</text>
+          <circle class="map-stop-dot" cx="158" cy="262" r="5"/>
+          <text class="map-stop-name" x="158" y="248" text-anchor="middle">天神協和ビル前</text>
+          <rect class="map-plat" x="147" y="270" width="22" height="14" rx="4"/>
+          <text class="map-plat-text" x="158" y="280.5">10</text>
+          <circle class="map-stop-dot" cx="222" cy="262" r="5"/>
+          <text class="map-stop-name" x="212" y="292" text-anchor="middle">天神ビジネス</text>
+          <text class="map-stop-name" x="212" y="304" text-anchor="middle">センター前</text>
+          <rect class="map-plat" x="201" y="308" width="22" height="14" rx="4"/>
+          <text class="map-plat-text" x="212" y="318.5">12</text>
+          <circle class="map-stop-dot" cx="262" cy="262" r="5"/>
+          <text class="map-stop-name" x="262" y="248" text-anchor="middle">天神大和証券前</text>
+          <rect class="map-plat" x="251" y="270" width="22" height="14" rx="4"/>
+          <text class="map-plat-text" x="262" y="280.5">14</text>
+          <circle class="map-stop-dot" cx="322" cy="262" r="5"/>
+          <text class="map-stop-name" x="314" y="286" text-anchor="middle">アクロス福岡・</text>
+          <text class="map-stop-name" x="314" y="298" text-anchor="middle">水鏡天満宮前</text>
+          <circle class="map-stop-dot" cx="238" cy="398" r="5"/>
+          <text class="map-stop-name" x="238" y="378" text-anchor="middle">天神警固神社・</text>
+          <text class="map-stop-name" x="238" y="390" text-anchor="middle">三越前</text>
+          <circle class="map-stop-dot" cx="306" cy="398" r="5"/>
+          <text class="map-stop-name" x="306" y="422" text-anchor="middle">天神一丁目</text>
+          </svg>
+        <p class="map-note">通勤で使う停留所だけの略図です（位置・距離は目安）。黄色の数字はのりば番号。地図を開くと系統の表示は閉じ、系統を開くと地図は閉じます。</p>
+      </div>
       <div class="route-btns" id="route-btns"></div>
       <div id="route-panels"></div>
     </section>
@@ -506,14 +600,35 @@ var ROUTES = [
   document.getElementById("route-btns").innerHTML = btnsHtml;
   document.getElementById("route-panels").innerHTML = panelsHtml;
   var rbtns = Array.prototype.slice.call(document.querySelectorAll("#route-btns button"));
+  var mapToggle = document.getElementById("map-toggle");
+  var tenjinMap = document.getElementById("tenjin-map");
+  function closeRoutes(){
+    rbtns.forEach(function(x){ x.setAttribute("aria-expanded","false"); });
+    document.querySelectorAll(".route-panel").forEach(function(pn){ pn.classList.remove("on"); });
+  }
+  function closeMap(){
+    mapToggle.setAttribute("aria-expanded","false");
+    tenjinMap.classList.remove("on");
+  }
+  mapToggle.addEventListener("click", function(){
+    var wasOpen = mapToggle.getAttribute("aria-expanded") === "true";
+    closeRoutes();
+    if (wasOpen){ closeMap(); }
+    else {
+      mapToggle.setAttribute("aria-expanded","true");
+      tenjinMap.classList.add("on");
+      mapToggle.scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  });
   rbtns.forEach(function(b){
     b.addEventListener("click", function(){
       var wasOpen = b.getAttribute("aria-expanded") === "true";
-      rbtns.forEach(function(x){ x.setAttribute("aria-expanded","false"); });
-      document.querySelectorAll(".route-panel").forEach(function(pn){ pn.classList.remove("on"); });
+      closeRoutes();
+      closeMap();
       if (!wasOpen){
         b.setAttribute("aria-expanded","true");
         document.getElementById("route-panel-"+b.dataset.route).classList.add("on");
+        document.getElementById("route-btns").scrollIntoView({behavior:"smooth", block:"start"});
       }
     });
   });
