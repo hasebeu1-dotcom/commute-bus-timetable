@@ -94,6 +94,19 @@
   .panel-head .note{font-size:12.5px;color:var(--sub)}
 
   .rows{display:grid;gap:8px}
+  /* ページ全体を伸ばさず、カード一覧は内部スクロール */
+  #rows-morning,#rows-evening{max-height:46dvh;overflow-y:auto;overscroll-behavior:contain;
+    padding:10px 2px 4px;scrollbar-width:thin}
+  #direct-body{max-height:62dvh;overflow-y:auto;overscroll-behavior:contain;padding:4px 2px;scrollbar-width:thin}
+  .sheet-triggers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .sheet-triggers button{appearance:none;border:1.5px solid var(--accent);background:var(--surface);
+    color:var(--accent);border-radius:12px;min-height:48px;padding:10px 8px;font:inherit;
+    font-size:14.5px;font-weight:800;cursor:pointer}
+  .sheet-backdrop{display:none;position:fixed;inset:0;background:rgb(0 0 0/.45);z-index:20}
+  .sheet-backdrop.on{display:block}
+  .sheet-close{appearance:none;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);
+    border-radius:999px;min-height:40px;padding:6px 16px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+  .routes-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .row{
     background:var(--surface);border:1px solid var(--line);border-radius:14px;
     box-shadow:var(--shadow);padding:10px 12px;position:relative;
@@ -143,8 +156,13 @@
 
 
   /* route stops (Tenjin area) */
-  .routes{margin-top:18px;background:var(--surface);border:1px solid var(--line);
-    border-radius:14px;box-shadow:var(--shadow);padding:14px}
+  /* 地図・系統リストは下に積まず、画面下からのシートで表示 */
+  .routes{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:88dvh;overflow-y:auto;
+    overscroll-behavior:contain;background:var(--surface);border-top:1px solid var(--line);
+    border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgb(0 0 0/.25);padding:14px 14px calc(18px + env(safe-area-inset-bottom,0px));
+    transform:translateY(105%);transition:transform .25s ease;visibility:hidden}
+  .routes.on{transform:none;visibility:visible}
+  @media (min-width:720px){.routes{left:50%;right:auto;width:min(760px,94vw);margin-left:min(-380px,-47vw)}}
   .routes h2{font-size:16px;margin:0 0 4px}
   .routes .routes-note{font-size:12.5px;color:var(--sub);line-height:1.55;margin:0 0 10px}
   .route-btns{display:flex;flex-wrap:wrap;gap:8px}
@@ -323,8 +341,15 @@
     </section>
 
 
-    <section class="routes" aria-label="系統ごとの天神付近の通過停留所">
-      <h2>系統番号で見る 天神付近の通過停留所</h2>
+    <div class="sheet-triggers">
+      <button type="button" id="open-routes">系統番号で見る ▾</button>
+      <button type="button" id="open-map">天神周辺マップ ▾</button>
+    </div>
+
+    <div class="sheet-backdrop" id="sheet-backdrop"></div>
+    <section class="routes" id="routes-sheet" aria-label="系統ごとの天神付近の通過停留所" aria-hidden="true">
+      <div class="routes-head"><h2>系統番号で見る 天神付近の通過停留所</h2>
+      <button type="button" class="sheet-close" id="sheet-close">閉じる ✕</button></div>
       <p class="routes-note">乗るバスの番号をタップすると、天神付近で通る主な停留所を順番に表示します。黄色い四角の数字はのりば番号、紺の丸は系統番号です。</p>
       <button type="button" class="map-toggle" id="map-toggle" aria-expanded="false" aria-controls="tenjin-map">天神周辺バス停マップ <span class="chev">▾</span></button>
       <div class="tenjin-map" id="tenjin-map">
@@ -663,6 +688,22 @@ var ROUTES = [
     mapToggle.setAttribute("aria-expanded","false");
     tenjinMap.classList.remove("on");
   }
+  var sheet = document.getElementById("routes-sheet");
+  var backdrop = document.getElementById("sheet-backdrop");
+  function openSheet(showMap){
+    sheet.classList.add("on"); backdrop.classList.add("on");
+    sheet.setAttribute("aria-hidden","false"); sheet.scrollTop = 0;
+    document.body.style.overflow = "hidden";
+    if (showMap){ closeRoutes(); mapToggle.setAttribute("aria-expanded","true"); tenjinMap.classList.add("on"); }
+  }
+  function closeSheet(){
+    sheet.classList.remove("on"); backdrop.classList.remove("on");
+    sheet.setAttribute("aria-hidden","true"); document.body.style.overflow = "";
+  }
+  document.getElementById("open-routes").addEventListener("click", function(){ openSheet(false); });
+  document.getElementById("open-map").addEventListener("click", function(){ openSheet(true); });
+  document.getElementById("sheet-close").addEventListener("click", closeSheet);
+  backdrop.addEventListener("click", closeSheet);
   mapToggle.addEventListener("click", function(){
     var wasOpen = mapToggle.getAttribute("aria-expanded") === "true";
     closeRoutes();
@@ -670,7 +711,6 @@ var ROUTES = [
     else {
       mapToggle.setAttribute("aria-expanded","true");
       tenjinMap.classList.add("on");
-      mapToggle.scrollIntoView({behavior:"smooth", block:"start"});
     }
   });
   rbtns.forEach(function(b){
@@ -681,7 +721,6 @@ var ROUTES = [
       if (!wasOpen){
         b.setAttribute("aria-expanded","true");
         document.getElementById("route-panel-"+b.dataset.route).classList.add("on");
-        document.getElementById("route-btns").scrollIntoView({behavior:"smooth", block:"start"});
       }
     });
   });
