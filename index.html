@@ -32,6 +32,7 @@
     --ink:#10222e; --sub:#546a77; --line:#d7e1e7;
     --accent:#006d7c; --accent-ink:#ffffff;
     --plat:#ffb400; --plat-ink:#231a00;
+    --sys:#3730a3; --sys-ink:#ffffff;
     --next:#c2410c; --next-bg:#fff1e6;
     --shadow:0 1px 3px rgb(16 34 46 / .10);
   }
@@ -41,6 +42,7 @@
       --ink:#eef5f8; --sub:#a7bcc7; --line:#2a3f4d;
       --accent:#2bb3c4; --accent-ink:#06222a;
       --plat:#ffb400; --plat-ink:#231a00;
+      --sys:#818cf8; --sys-ink:#141038;
       --next:#ffb27a; --next-bg:#3a2413;
       --shadow:none;
     }
@@ -68,6 +70,22 @@
   .mini-plat{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;
     border-radius:6px;background:var(--plat);color:var(--plat-ink);font-weight:800;font-size:13px}
   .mini-plat.out{background:transparent;color:var(--sub);border:1.5px solid var(--sub)}
+  /* 系統番号: 紺の丸ピル＋「系統」ラベル（黄色い四角ののりば番号と区別） */
+  .sys{display:inline-flex;align-items:center;gap:4px;background:var(--sys);color:var(--sys-ink);
+    border-radius:999px;padding:2px 9px 2px 7px;font-weight:800;font-size:14px;line-height:1.25;vertical-align:middle;white-space:nowrap}
+  .sys small{font-size:9px;font-weight:700;opacity:.85;letter-spacing:.06em}
+  .sys.sm{font-size:12.5px;padding:1px 8px 1px 6px}
+  .all20{margin:0 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px}
+  .all20 h3{margin:0 0 2px;font-size:14.5px}
+  .all20 .all20-note{font-size:11.5px;color:var(--sub);line-height:1.55;margin:0 0 8px}
+  .all20 .hour{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line)}
+  .all20 .hour b.h{flex:none;font-size:15px;padding-top:3px;font-variant-numeric:tabular-nums}
+  .all20 .bus-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .bus-chip{display:inline-flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--line);
+    border-radius:10px;padding:3px 8px 3px 9px;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+  .bus-chip .dest{font-size:10px;font-weight:700;color:var(--sub)}
+  .bus-chip.direct{border-color:var(--next);background:var(--next-bg)}
+  .bus-chip.direct .dest{color:var(--next)}
 
   .panel{display:none}
   .panel.on{display:block}
@@ -130,10 +148,10 @@
   .routes h2{font-size:16px;margin:0 0 4px}
   .routes .routes-note{font-size:12.5px;color:var(--sub);line-height:1.55;margin:0 0 10px}
   .route-btns{display:flex;flex-wrap:wrap;gap:8px}
-  .route-btns button{appearance:none;border:1.5px solid var(--accent);background:var(--surface2);
-    color:var(--accent);border-radius:999px;min-height:44px;min-width:56px;padding:8px 14px;
-    font:inherit;font-size:16px;font-weight:800;cursor:pointer}
-  .route-btns button[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink)}
+  .route-btns button{appearance:none;border:1.5px solid var(--line);background:var(--surface2);
+    border-radius:999px;min-height:44px;padding:6px 8px;font:inherit;cursor:pointer}
+  .route-btns button .sys{font-size:16px;padding:4px 13px 4px 10px}
+  .route-btns button[aria-expanded="true"]{border-color:var(--sys);box-shadow:inset 0 0 0 1.5px var(--sys)}
   .route-panel{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
   .route-panel.on{display:block}
   .route-dir{margin:0 0 12px}
@@ -273,8 +291,9 @@
     </header>
 
     <div class="legend">
-      <span class="sw"><span class="mini-plat">18A</span>乗るのりば</span>
-      <span class="sw"><span class="mini-plat out">3</span>降りるのりば</span>
+      <span class="sw"><span class="sys"><small>系統</small>23</span>バスの系統番号</span>
+      <span class="sw"><span class="mini-plat">18A</span>乗るのりば番号（黄色い四角）</span>
+      <span class="sw"><span class="mini-plat out">3</span>降りるのりば番号</span>
     </div>
 
     <section class="panel" id="panel-morning" aria-label="往路 朝">
@@ -284,15 +303,16 @@
 
     <section class="panel" id="panel-evening" aria-label="復路 夕方">
       <div class="panel-head"><h2>夕方 復路</h2><span class="note">千代五丁目 → 天神で乗り換え → 六本松（420円）</span></div>
+      <div class="all20" id="all20"></div>
       <div class="rows" id="rows-evening"></div>
       <div class="supplement">
         <h3>天神 → 六本松は基本 <span class="plat sm">10</span> 天神協和ビル前から</h3>
-        <div>12・13・140系統に乗れば六本松（福銀前）Bに着きます。17時台は本数が多いです。</div>
+        <div><span class="sys sm"><small>系統</small>12</span> <span class="sys sm"><small>系統</small>13</span> <span class="sys sm"><small>系統</small>140</span> に乗れば六本松（福銀前）Bに着きます。17時台は本数が多いです。</div>
         <div class="chips">
-          <span class="chip"><b>12</b> 17:13</span><span class="chip"><b>12</b> 17:33</span><span class="chip"><b>12</b> 17:53</span>
-          <span class="chip"><b>13</b> 17:05</span><span class="chip"><b>13</b> 17:15</span><span class="chip"><b>13</b> 17:25</span>
-          <span class="chip"><b>13</b> 17:35</span><span class="chip"><b>13</b> 17:55</span>
-          <span class="chip"><b>140</b> 17:30</span>
+          <span class="chip"><span class="sys sm"><small>系統</small>12</span> 17:13</span><span class="chip"><span class="sys sm"><small>系統</small>12</span> 17:33</span><span class="chip"><span class="sys sm"><small>系統</small>12</span> 17:53</span>
+          <span class="chip"><span class="sys sm"><small>系統</small>13</span> 17:05</span><span class="chip"><span class="sys sm"><small>系統</small>13</span> 17:15</span><span class="chip"><span class="sys sm"><small>系統</small>13</span> 17:25</span>
+          <span class="chip"><span class="sys sm"><small>系統</small>13</span> 17:35</span><span class="chip"><span class="sys sm"><small>系統</small>13</span> 17:55</span>
+          <span class="chip"><span class="sys sm"><small>系統</small>140</span> 17:30</span>
         </div>
       </div>
     </section>
@@ -305,7 +325,7 @@
 
     <section class="routes" aria-label="系統ごとの天神付近の通過停留所">
       <h2>系統番号で見る 天神付近の通過停留所</h2>
-      <p class="routes-note">乗るバスの番号をタップすると、天神付近で通る主な停留所を順番に表示します。黄色の数字はのりば番号です。</p>
+      <p class="routes-note">乗るバスの番号をタップすると、天神付近で通る主な停留所を順番に表示します。黄色い四角の数字はのりば番号、紺の丸は系統番号です。</p>
       <button type="button" class="map-toggle" id="map-toggle" aria-expanded="false" aria-controls="tenjin-map">天神周辺バス停マップ <span class="chev">▾</span></button>
       <div class="tenjin-map" id="tenjin-map">
           <svg viewBox="0 0 360 500" role="img" aria-label="天神周辺バス停の略図">
@@ -378,7 +398,7 @@
           <circle class="map-stop-dot" cx="306" cy="398" r="5"/>
           <text class="map-stop-name" x="306" y="422" text-anchor="middle">天神一丁目</text>
           </svg>
-        <p class="map-note">通勤で使う停留所だけの略図です（位置・距離は目安）。黄色の数字はのりば番号。地図を開くと系統の表示は閉じ、系統を開くと地図は閉じます。</p>
+        <p class="map-note">通勤で使う停留所だけの略図です（位置・距離は目安）。黄色い四角の数字はのりば番号です。地図を開くと系統の表示は閉じ、系統を開くと地図は閉じます。</p>
       </div>
       <div class="route-btns" id="route-btns"></div>
       <div id="route-panels"></div>
@@ -461,7 +481,7 @@ var EVENING = [
   board:"天神協和ビル前", boardPlat:"10", boardTime:"18:43", r2:"13", d2:"桧原",
   arr:"19:03", to:"六本松（福銀前）", toPlat:"B"},
  {dep:"18:36", from:"千代五丁目", fromPlat:"", r1:"27", d1:"大濠公園",
-  alight:"天神三丁目", alightPlat:"15", alightTime:"18:49",
+  alight:"天神三丁目", alightPlat:"15", alightTime:"18:52",
   board:"天神協和ビル前", boardPlat:"10", boardTime:"19:07", r2:"12", d2:"片江",
   arr:"19:23", to:"六本松（福銀前）", toPlat:"B"},
  {dep:"18:45", from:"千代五丁目", fromPlat:"", r1:"23", d1:"天神",
@@ -513,15 +533,16 @@ var DIRECT = [
 function mins(t){ var p=t.split(":"); return (+p[0])*60 + (+p[1]); }
 function nowMins(){ var d=new Date(); return d.getHours()*60 + d.getMinutes(); }
 function plat(p, cls){ return p ? '<span class="plat '+(cls||"")+'">'+p+'</span>' : ''; }
+function sys(r){ return '<span class="sys"><small>系統</small>'+r+'</span>'; }
 
 function viaRow(x){
   return '<div class="row" data-dep="'+x.dep+'">'
     + '<div class="seg"><div class="time">'+x.dep+'<small>発</small></div>'
     +   '<div class="stop">'+plat(x.fromPlat)+'<span>'+x.from+'</span></div>'
-    +   '<div class="route"><b>'+x.r1+'</b> '+x.d1+'行き</div></div>'
+    +   '<div class="route">'+sys(x.r1)+' '+x.d1+'行き</div></div>'
     + '<div class="arrow">›</div>'
     + '<div class="seg"><div class="stop">'+plat(x.boardPlat)+'<span>'+x.board+'</span></div>'
-    +   '<div class="route">'+x.boardTime+'発 <b>'+x.r2+'</b> '+x.d2+'行き</div>'
+    +   '<div class="route">'+x.boardTime+'発 '+sys(x.r2)+' '+x.d2+'行き</div>'
     +   '<div class="sub-line">降車：'+x.alight+(x.alightPlat?' <span class="plat sm out">'+x.alightPlat+'</span>':'')+' '+x.alightTime+'着</div></div>'
     + '<div class="arrow">›</div>'
     + '<div class="seg arrive"><div class="time">'+x.arr+'<small>着</small></div>'
@@ -536,7 +557,7 @@ function directRow(x){
   return '<div class="direct-row" data-dep="'+x.dep+'">'
     + '<div class="dep">'+x.dep+'<small>発</small></div>'
     + plat(x.fromPlat)
-    + '<div class="mid">'+x.from+'<br><b>'+x.r+'</b>'+(x.d?' '+x.d+'行き':'')+' → '+x.to+(x.toPlat?' '+x.toPlat+'のりば':'')+'</div>'
+    + '<div class="mid">'+x.from+'<br>'+sys(x.r)+''+(x.d?' '+x.d+'行き':'')+' → '+x.to+(x.toPlat?' '+plat(x.toPlat,"sm")+' のりば':'')+'</div>'
     + '<div class="arr-t">'+arrHtml+'</div></div>';
 }
 
@@ -612,10 +633,10 @@ var ROUTES = [
 (function(){
   var btnsHtml = "", panelsHtml = "";
   ROUTES.forEach(function(r, i){
-    btnsHtml += '<button type="button" data-route="'+i+'" aria-expanded="false" aria-controls="route-panel-'+i+'">'+r.no+'</button>';
+    btnsHtml += '<button type="button" data-route="'+i+'" aria-expanded="false" aria-controls="route-panel-'+i+'"><span class="sys"><small>系統</small>'+r.no+'</span></button>';
     panelsHtml += '<div class="route-panel" id="route-panel-'+i+'">'
       + r.dirs.map(function(d){
-          return '<div class="route-dir"><h3>'+r.no+'系統　'+d.label+'</h3>'
+          return '<div class="route-dir"><h3>'+sys(r.no)+'　'+d.label+'</h3>'
             + '<ol class="stop-list">'
             + d.stops.map(function(st){
                 return '<li><span class="dot"></span><span>'+st[0]+'</span>'
@@ -665,6 +686,25 @@ var ROUTES = [
     });
   });
 })();
+
+
+/* 帰り 20番台全便（千代五丁目発・平日17〜20時、NAVITIME平日時刻表で確認 2026-12-21） */
+var ALL20 = [
+ {h:"17時", buses:[["17:05","23","天神止"],["17:10","20","★直通・六本松"],["17:10","23","天神止"],["17:16","28","大濠公園"],["17:25","20","天神止"],["17:25","21","天神止"],["17:36","27","大濠公園"],["17:36","23-2","天神止"],["17:45","23","天神止"],["17:50","20","天神止"],["17:56","27","大濠公園"]]},
+ {h:"18時", buses:[["18:05","23","天神止"],["18:10","23","天神止"],["18:15","20","★直通・六本松"],["18:16","28","大濠公園"],["18:25","21","天神止"],["18:36","27","大濠公園"],["18:40","20","★直通・六本松"],["18:43","23-2","天神止"],["18:45","23","天神止"],["18:55","20","天神止"],["18:55","27","大濠公園"]]},
+ {h:"19時", buses:[["19:05","23","天神止"],["19:15","28","大濠公園"],["19:19","20","★直通・六本松"],["19:25","21","天神止"],["19:35","27","大濠公園"],["19:45","20","天神止"],["19:45","23","天神止"],["19:55","23","天神止"]]}
+];
+document.getElementById("all20").innerHTML =
+  '<h3>帰りの20番台 全便（千代五丁目発）</h3>'
+  + '<p class="all20-note">平日17〜20時の20・21・23・23-2・27・28系統を時刻順に表示。★直通は乗り換えなしで六本松へ。天神止は天神三丁目15／天神ワンビル前7Cが終点、大濠公園行きは天神三丁目15で降りて乗り換え。下のカードは乗り換え案内つきの便です。</p>'
+  + ALL20.map(function(g){
+      return '<div class="hour"><b class="h">'+g.h+'</b><div class="bus-chips">'
+        + g.buses.map(function(b){
+            var direct = b[2].indexOf("★")===0;
+            return '<span class="bus-chip'+(direct?' direct':'')+'">'+b[0]+sys(b[1])+'<span class="dest">'+b[2]+'</span></span>';
+          }).join("")
+        + '</div></div>';
+    }).join("");
 
 /* tabs */
 var buttons = Array.prototype.slice.call(document.querySelectorAll("nav.tabs button"));
@@ -721,8 +761,8 @@ setInterval(markNext, 30000);
   document.getElementById("widget").innerHTML =
       '<div class="w-label">'+label+'<span class="w-when">（'+when+'）</span></div>'
     + '<div class="w-time">'+x.dep+'<span style="font-size:16px;color:var(--sub)">発</span>'+plat(x.fromPlat)+'</div>'
-    + '<div class="w-line"><span class="w-from">'+x.from+'</span> <b>'+x.r1+'</b> '+x.d1+'行き</div>'
-    + '<div class="w-line">天神 '+plat(x.boardPlat,"sm")+' '+x.boardTime+'発 <b>'+x.r2+'</b> → '+x.arr+'着</div>'
+    + '<div class="w-line"><span class="w-from">'+x.from+'</span> '+sys(x.r1)+' '+x.d1+'行き</div>'
+    + '<div class="w-line">天神 '+plat(x.boardPlat,"sm")+' '+x.boardTime+'発 '+sys(x.r2)+' → '+x.arr+'着</div>'
     + (more ? '<div class="w-more">'+more+'</div>' : '');
 })();
 </script>
