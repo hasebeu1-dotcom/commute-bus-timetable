@@ -75,8 +75,16 @@
     border-radius:999px;padding:2px 9px 2px 7px;font-weight:800;font-size:14px;line-height:1.25;vertical-align:middle;white-space:nowrap}
   .sys small{font-size:9px;font-weight:700;opacity:.85;letter-spacing:.06em}
   .sys.sm{font-size:12.5px;padding:1px 8px 1px 6px}
-  .all20{margin:0 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px}
-  .all20 h3{margin:0 0 2px;font-size:14.5px}
+  .all20{margin:0 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+  .all20-toggle{appearance:none;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;
+    min-height:52px;padding:12px 14px;cursor:pointer}
+  .all20-toggle .t{font-size:14.5px;font-weight:800;line-height:1.35}
+  .all20-toggle .t small{display:block;font-size:11.5px;font-weight:600;color:var(--sub);margin-top:2px}
+  .all20-toggle .chev{flex:none;font-size:18px;font-weight:800;color:var(--accent);transition:transform .2s}
+  .all20-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .all20-body{display:none;padding:0 14px 12px}
+  .all20-body.on{display:block}
   .all20 .all20-note{font-size:11.5px;color:var(--sub);line-height:1.55;margin:0 0 8px}
   .all20 .hour{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line)}
   .all20 .hour b.h{flex:none;font-size:15px;padding-top:3px;font-variant-numeric:tabular-nums}
@@ -310,8 +318,7 @@
 
     <div class="legend">
       <span class="sw"><span class="sys"><small>系統</small>23</span>バスの系統番号</span>
-      <span class="sw"><span class="mini-plat">18A</span>乗るのりば番号（黄色い四角）</span>
-      <span class="sw"><span class="mini-plat out">3</span>降りるのりば番号</span>
+      <span class="sw"><span class="mini-plat">15</span>のりば番号（黄色い四角・乗る／降りる共通）</span>
     </div>
 
     <section class="panel" id="panel-morning" aria-label="往路 朝">
@@ -431,6 +438,7 @@
 
     <div class="foot">
       <div class="warn">千代五丁目は2027年1月3日まで、香椎・貝塚方面のりばが東へ120m移設中です。</div>
+      <div>更新：2026年12月21日 夜（一覧はタップで開く・降りるのりば表示）</div>
       <div>西鉄バス公式・平日時刻表で確認（2026年12月）。系統ごとの通過停留所はジョルダン等の停車順で確認した主な停留所です。時刻は目安です。遅れにご注意ください。</div>
     </div>
   </div>
@@ -552,7 +560,7 @@ function viaRow(x){
     + '<div class="arrow">›</div>'
     + '<div class="seg"><div class="stop">'+plat(x.boardPlat)+'<span>'+x.board+'</span></div>'
     +   '<div class="route">'+x.boardTime+'発 '+sys(x.r2)+' '+x.d2+'行き</div>'
-    +   '<div class="sub-line">降車：'+x.alight+(x.alightPlat?' <span class="plat sm out">'+x.alightPlat+'</span>':'')+' '+x.alightTime+'着</div></div>'
+    +   '<div class="sub-line"><span>降車：'+x.alight+'</span>'+(x.alightPlat?'<span class="plat sm">'+x.alightPlat+'</span><span>のりば</span>':'')+'<span>'+x.alightTime+'着</span></div></div>'
     + '<div class="arrow">›</div>'
     + '<div class="seg arrive"><div class="time">'+x.arr+'<small>着</small></div>'
     +   '<div class="stop">'+(x.toPlat?plat(x.toPlat,"sm"):"")+'<span>'+x.to.replace("（",'<span class="paren">（')+(x.to.indexOf("（")>=0?"</span>":"")+'</span></div></div>'
@@ -718,8 +726,10 @@ var ALL20 = [
  {h:"19時", buses:[["19:05","23","天神止"],["19:15","28","大濠公園"],["19:19","20","★直通・六本松"],["19:25","21","天神止"],["19:35","27","大濠公園"],["19:45","20","天神止"],["19:45","23","天神止"],["19:55","23","天神止"]]}
 ];
 document.getElementById("all20").innerHTML =
-  '<h3>帰りの20番台 全便（千代五丁目発・17:30以降）</h3>'
-  + '<p class="all20-note">平日17:30〜20時の20・21・23・23-2・27・28系統を時刻順に表示。★直通は乗り換えなしで六本松へ。天神止は天神三丁目15／天神ワンビル前7Cが終点、大濠公園行きは天神三丁目15で降りて乗り換え。下のカードは乗り換え案内つきの便です。</p>'
+  '<button type="button" class="all20-toggle" id="all20-toggle" aria-expanded="false" aria-controls="all20-body">'
+  + '<span class="t">帰りの20番台 全便一覧（千代五丁目発・17:30以降）<small>タップで開く</small></span><span class="chev">▾</span></button>'
+  + '<div class="all20-body" id="all20-body">'
+  + '<p class="all20-note">平日17:30〜20時の20・21・23・23-2・27・28系統を時刻順に表示。★直通は乗り換えなしで六本松へ。天神止は天神三丁目（15のりば）／天神ワンビル前（7Cのりば）が終点、大濠公園行きは天神三丁目（15のりば）で降りて乗り換え。下のカードは乗り換え案内つきの便です。</p>'
   + ALL20.map(function(g){
       return '<div class="hour"><b class="h">'+g.h+'</b><div class="bus-chips">'
         + g.buses.map(function(b){
@@ -727,7 +737,13 @@ document.getElementById("all20").innerHTML =
             return '<span class="bus-chip'+(direct?' direct':'')+'">'+b[0]+sys(b[1])+'<span class="dest">'+b[2]+'</span></span>';
           }).join("")
         + '</div></div>';
-    }).join("");
+    }).join("") + '</div>';
+document.getElementById("all20-toggle").addEventListener("click", function(){
+  var open = this.getAttribute("aria-expanded") === "true";
+  this.setAttribute("aria-expanded", open ? "false" : "true");
+  document.getElementById("all20-body").classList.toggle("on", !open);
+  this.querySelector(".t small").textContent = open ? "タップで開く" : "タップで閉じる";
+});
 
 /* tabs */
 var buttons = Array.prototype.slice.call(document.querySelectorAll("nav.tabs button"));
